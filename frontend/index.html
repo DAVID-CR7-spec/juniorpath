@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JuniorPath | PMV</title>
+    <meta name="description" content="JuniorPath - validación técnica para talento junior." />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              brand: { 900: '#0b1f3a', 800: '#12305a', 700: '#18427a', 100: '#e8f0fb' },
+              accent: '#2dd4a8'
+            }
+          }
+        }
+      }
+    </script>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body class="min-h-screen bg-slate-100 text-slate-900">
+    <!-- ============ VISTA PÚBLICA (sin sesión) ============ -->
+    <div id="authView" class="flex min-h-screen">
+      <!-- panel izquierdo (marca) -->
+      <aside class="relative hidden w-[42%] flex-col justify-between overflow-hidden bg-[#0a1526] p-10 text-white lg:flex">
+        <div
+          class="pointer-events-none absolute inset-0 opacity-40"
+          style="background-image: linear-gradient(rgba(59,130,246,0.10) 1px, transparent 1px), linear-gradient(90deg, rgba(59,130,246,0.10) 1px, transparent 1px); background-size: 52px 52px;"
+        ></div>
+        <div class="pointer-events-none absolute left-[58%] top-[22%] h-24 w-24 rounded-sm bg-blue-500/20"></div>
+        <div class="pointer-events-none absolute left-[70%] top-[46%] h-16 w-16 rounded-sm bg-blue-400/25"></div>
+        <div class="pointer-events-none absolute left-[12%] top-[72%] h-20 w-20 rounded-sm bg-blue-500/15"></div>
+
+        <div class="relative flex items-center gap-3">
+          <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 shadow-lg shadow-blue-500/30">
+            <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6">
+              <polyline points="16 18 22 12 16 6"></polyline>
+              <polyline points="8 6 2 12 8 18"></polyline>
+              <line x1="12" y1="4" x2="12" y2="20"></line>
+            </svg>
+          </div>
+          <span class="text-2xl font-bold tracking-tight">Junior<span class="text-blue-400">/</span>Path</span>
+        </div>
+
+        <div class="relative max-w-md">
+          <h1 class="text-4xl font-bold leading-[1.15]">
+            Valida tus habilidades reales sin experiencia previa
+          </h1>
+          <p class="mt-5 text-sm leading-relaxed text-slate-300">
+            La plataforma para desarrolladores junior que conecta talento con empresas y entidades públicas mediante retos técnicos con evaluación de IA
+          </p>
+
+          <ul class="mt-8 space-y-4 text-sm text-slate-200">
+            <li class="flex items-center gap-3">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4 shrink-0 text-blue-400">
+                <rect x="8" y="2" width="8" height="4" rx="1"></rect>
+                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+              </svg>
+              Retos técnicos prácticos
+            </li>
+            <li class="flex items-center gap-3">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4 shrink-0 text-blue-400">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="9" y1="15" x2="15" y2="15"></line>
+              </svg>
+              Evaluación automatizada y análisis IA
+            </li>
+            <li class="flex items-center gap-3">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4 shrink-0 text-blue-400">
+                <circle cx="12" cy="8" r="6"></circle>
+                <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"></path>
+              </svg>
+              Insignias digitales verificables
+            </li>
+          </ul>
+        </div>
+
+        <p class="relative text-center text-xs text-slate-500">© 2026 JuniorPath · Talento junior, validación real</p>
+      </aside>
+
+      <!-- panel derecho: autenticación -->
+      <main class="flex w-full flex-col bg-slate-100 lg:w-[58%]">
+        <div class="flex items-center justify-between px-6 py-4">
+          <div class="flex items-center gap-2 lg:hidden">
+            <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-blue-600">
+              <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5">
+                <polyline points="16 18 22 12 16 6"></polyline>
+                <polyline points="8 6 2 12 8 18"></polyline>
+                <line x1="12" y1="4" x2="12" y2="20"></line>
+              </svg>
+            </div>
+            <span class="text-lg font-bold text-slate-800">Junior<span class="text-blue-500">/</span>Path</span>
+          </div>
+        </div>
+
+        <div class="flex flex-1 items-center justify-center px-4 py-6">
+          <div class="w-full max-w-xl">
+            <!-- ====== TARJETA DE AUTENTICACIÓN ====== -->
+            <div id="authCard" class="flex min-h-[600px] flex-col justify-center rounded-2xl border border-slate-300 bg-white px-8 py-10 shadow-xl">
+              <h2 class="text-center text-2xl font-bold text-slate-900">Bienvenido a JuniorPath</h2>
+              <p class="mt-1 text-center text-sm text-slate-500">Inicia sesión para acceder a tu cuenta</p>
+
+              <div class="mt-5 flex gap-1 rounded-xl bg-slate-100 p-1 text-sm font-medium">
+                <button id="tabLogin" class="tab-btn active flex-1 rounded-lg px-3 py-2.5">Iniciar Sesión</button>
+                <button id="tabRegister" class="tab-btn flex-1 rounded-lg px-3 py-2.5">Registrarse</button>
+              </div>
+
+              <div id="alert" class="mt-4 hidden rounded-md px-3 py-2 text-sm"></div>
+
+              <!-- ---------- LOGIN ---------- -->
+              <form id="loginForm" class="mt-5 space-y-4">
+                <div>
+                  <label class="mb-1 block text-sm font-medium text-slate-700" for="loginCorreo">Correo Electrónico</label>
+                  <input id="loginCorreo" type="email" required class="input" placeholder="correo@ejemplo.com" />
+                </div>
+
+                <div>
+                  <label class="mb-1 block text-sm font-medium text-slate-700" for="loginPassword">Contraseña</label>
+                  <div class="relative">
+                    <input id="loginPassword" type="password" required class="input pr-11" placeholder="••••••••" />
+                    <button
+                      type="button"
+                      id="toggleLoginPassword"
+                      aria-label="Mostrar u ocultar contraseña"
+                      class="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-slate-400 hover:text-slate-600"
+                    >
+                      <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-5 w-5">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                      </svg>
+                      <svg id="eyeOffIcon" class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+                        <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+                        <path d="M1 1l22 22"></path>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <p class="mb-2 text-sm font-medium text-slate-700">Selecciona tu Rol</p>
+                  <div class="grid grid-cols-3 gap-2">
+                    <button type="button" class="role-card selected" data-rol="Candidato">
+                      <span class="role-check" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="h-3 w-3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                      </span>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="h-5 w-5 text-slate-500">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                      </svg>
+                      <span class="text-xs font-semibold text-slate-800">Candidato Junior</span>
+                      <span class="text-[10px] leading-tight text-slate-500">Desarrollador sin experiencia</span>
+                    </button>
+
+                    <button type="button" class="role-card" data-rol="Empresa_B2B">
+                      <span class="role-check" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="h-3 w-3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                      </span>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="h-5 w-5 text-slate-500">
+                        <rect x="4" y="2" width="16" height="20" rx="1"></rect>
+                        <path d="M9 22v-4h6v4"></path>
+                        <path d="M8 6h.01M16 6h.01M8 10h.01M16 10h.01M8 14h.01M16 14h.01"></path>
+                      </svg>
+                      <span class="text-xs font-semibold text-slate-800">Empresa B2B</span>
+                      <span class="text-[10px] leading-tight text-slate-500">Reclutador / Empresa privada</span>
+                    </button>
+
+                    <button type="button" class="role-card" data-rol="Entidad_B2G">
+                      <span class="role-check" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="h-3 w-3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                      </span>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="h-5 w-5 text-slate-500">
+                        <path d="M3 21h18"></path>
+                        <path d="M5 21V10l7-5 7 5v11"></path>
+                        <path d="M9 21v-6h6v6"></path>
+                      </svg>
+                      <span class="text-xs font-semibold text-slate-800">Entidad B2G</span>
+                      <span class="text-[10px] leading-tight text-slate-500">Institución / Cámara de comercio</span>
+                    </button>
+                  </div>
+                </div>
+
+                <button type="submit" class="btn-auth w-full">Ingresar al Sistema</button>
+
+                <p class="text-center text-[11px] text-slate-400">
+                  Admin local (seed): <span class="font-mono">admin@juniorpath.local</span> / <span class="font-mono">Admin123*</span>
+                </p>
+              </form>
+
+              <!-- ---------- REGISTRO ---------- -->
+              <form id="registerForm" class="hidden mt-5 space-y-4">
+                <div>
+                  <label class="mb-1 block text-sm font-medium text-slate-700" for="regNombre">Nombre completo</label>
+                  <input id="regNombre" type="text" required minlength="3" class="input" placeholder="Nombre y apellido" />
+                </div>
+                <div>
+                  <label class="mb-1 block text-sm font-medium text-slate-700" for="regCorreo">Correo Electrónico</label>
+                  <input id="regCorreo" type="email" required class="input" placeholder="correo@ejemplo.com" />
+                </div>
+                <div>
+                  <label class="mb-1 block text-sm font-medium text-slate-700" for="regPassword">Contraseña</label>
+                  <input id="regPassword" type="password" required minlength="8" class="input" placeholder="Mínimo 8 caracteres" />
+                </div>
+                <div>
+                  <label class="mb-1 block text-sm font-medium text-slate-700" for="regRol">Tipo de cuenta</label>
+                  <select id="regRol" class="input">
+                    <option value="Candidato">Candidato junior</option>
+                    <option value="Empresa_B2B">Empresa (B2B)</option>
+                    <option value="Entidad_B2G">Entidad (B2G)</option>
+                  </select>
+                </div>
+                <button type="submit" class="btn-auth w-full">Crear cuenta</button>
+                <p class="text-center text-[11px] text-slate-400">
+                  El registro público crea cuentas Candidato/Empresa/Entidad. El rol Admin se gestiona por seed/BD.
+                </p>
+              </form>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- ============ SHELL DE LA APLICACIÓN (sesión activa) ============ -->
+    <div id="dashboard" class="hidden min-h-screen bg-slate-100">
+      <div id="sidebarBackdrop" class="fixed inset-0 z-30 hidden bg-slate-900/50 lg:hidden"></div>
+
+      <div class="flex min-h-screen">
+        <!-- ---------- SIDEBAR ---------- -->
+        <aside
+          id="sidebar"
+          class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-[#0b1220] text-white transition-transform duration-200 lg:static lg:translate-x-0"
+        >
+          <div class="flex items-center gap-3 px-5 py-5">
+            <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-blue-600">
+              <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5">
+                <polyline points="16 18 22 12 16 6"></polyline>
+                <polyline points="8 6 2 12 8 18"></polyline>
+                <line x1="12" y1="4" x2="12" y2="20"></line>
+              </svg>
+            </div>
+            <span class="text-lg font-bold tracking-tight">Junior<span class="text-blue-400">/</span>Path</span>
+          </div>
+
+          <nav class="flex-1 space-y-1 px-3 py-2">
+            <button type="button" class="side-link active" data-view="panel">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="9" rx="1"></rect>
+                <rect x="14" y="3" width="7" height="5" rx="1"></rect>
+                <rect x="14" y="12" width="7" height="9" rx="1"></rect>
+                <rect x="3" y="16" width="7" height="5" rx="1"></rect>
+              </svg>
+              Panel
+            </button>
+
+            <button type="button" class="side-link" data-view="retos">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="16 18 22 12 16 6"></polyline>
+                <polyline points="8 6 2 12 8 18"></polyline>
+              </svg>
+              Retos técnicos
+            </button>
+
+            <button type="button" class="side-link" data-view="perfil">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+              Mi perfil
+            </button>
+
+            <button type="button" class="side-link" data-view="insignias">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="8" r="6"></circle>
+                <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"></path>
+              </svg>
+              Insignias verificadas
+            </button>
+
+            <button type="button" class="side-link" data-view="feedback">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              </svg>
+              Feedback IA
+            </button>
+
+            <button type="button" class="side-link" data-view="config">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+              Configuración
+            </button>
+          </nav>
+
+          <div class="border-t border-white/10 p-4">
+            <div class="flex items-center gap-3">
+              <span id="sidebarAvatar" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-blue-700 text-xs font-bold">JP</span>
+              <div class="min-w-0 flex-1">
+                <p id="sidebarName" class="truncate text-sm font-semibold">—</p>
+                <p id="sidebarRole" class="truncate text-xs text-slate-400">—</p>
+              </div>
+              <button
+                id="btnLogout"
+                type="button"
+                data-action="logout"
+                title="Cerrar sesión"
+                aria-label="Cerrar sesión"
+                class="rounded-lg p-2 text-slate-400 hover:bg-white/10 hover:text-white"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                  <polyline points="16 17 21 12 16 7"></polyline>
+                  <line x1="21" y1="12" x2="9" y2="12"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- ---------- CONTENIDO ---------- -->
+        <div class="flex min-w-0 flex-1 flex-col">
+          <!-- barra superior -->
+          <header class="sticky top-0 z-20 flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-3 lg:px-6">
+            <button
+              id="sidebarToggle"
+              type="button"
+              aria-label="Abrir menú"
+              class="rounded-lg border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50 lg:hidden"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="h-5 w-5">
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+              </svg>
+            </button>
+
+            <h1 id="pageTitle" class="text-base font-bold text-slate-900 lg:text-lg">Panel</h1>
+
+            <div class="ml-auto flex items-center gap-2 lg:gap-3">
+              <div class="relative hidden md:block">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400">
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input id="searchInput" type="search" class="search-input" placeholder="Buscar..." aria-label="Buscar" />
+              </div>
+
+              <button
+                id="btnBell"
+                type="button"
+                aria-label="Notificaciones"
+                class="relative rounded-lg border border-slate-200 bg-white p-2 text-slate-500 hover:bg-slate-50"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                </svg>
+                <span class="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-blue-500"></span>
+              </button>
+
+              <button type="button" data-view="retos" class="hidden rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 sm:block">
+                Explorar retos
+              </button>
+            </div>
+          </header>
+
+          <main class="flex-1 p-4 lg:p-6">
+            <!-- ====== PANEL ====== -->
+            <section id="viewPanel">
+              <!-- tarjeta de perfil -->
+              <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:p-6">
+                <div class="flex flex-wrap items-start justify-between gap-4">
+                  <div class="flex items-start gap-4">
+                    <span
+                      id="dashAvatar"
+                      class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-blue-700 text-xl font-bold text-white"
+                    >JP</span>
+                    <div class="min-w-0">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <h2 id="dashProfileName" class="text-xl font-bold text-slate-900">—</h2>
+                        <span id="dashRoleChip" class="chip bg-blue-50 text-blue-700"></span>
+                      </div>
+                      <p id="dashProfileTitle" class="mt-0.5 text-sm text-slate-500">—</p>
+                      <div id="dashLinks" class="mt-3 flex flex-wrap gap-2"></div>
+                      <div id="dashStack" class="mt-3 flex flex-wrap gap-2"></div>
+                    </div>
+                  </div>
+
+                  <button type="button" data-view="perfil" class="btn-ghost">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4">
+                      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                      <path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z"></path>
+                    </svg>
+                    Editar perfil
+                  </button>
+                </div>
+              </div>
+
+              <!-- estadísticas -->
+              <div
+                id="statsGrid"
+                class="mt-5 grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 sm:grid-cols-2 lg:grid-cols-4"
+              ></div>
+
+              <!-- insignias + evaluación reciente -->
+              <div class="mt-5 grid gap-5 lg:grid-cols-3">
+                <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-2 lg:p-6">
+                  <div class="flex items-center justify-between gap-3">
+                    <h3 id="leftCardTitle" class="text-base font-bold text-slate-900">Insignias y credenciales verificadas</h3>
+                    <button id="leftCardAction" type="button" data-view="insignias" class="text-sm font-semibold text-blue-600 hover:text-blue-700">Ver todas</button>
+                  </div>
+                  <div id="dashBadges" class="mt-4 grid gap-4 sm:grid-cols-2"></div>
+                </div>
+
+                <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:p-6">
+                  <h3 id="rightCardTitle" class="text-base font-bold text-slate-900">Evaluación reciente y análisis IA</h3>
+                  <div id="recentEval" class="mt-4 space-y-4"></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- ====== RETOS TÉCNICOS ====== -->
+            <section id="viewRetos" class="hidden">
+              <div id="challengesSection">
+                <!-- Barra de herramientas: buscador, filtros y acciones -->
+                <div class="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+                  <div class="flex flex-wrap items-center gap-3">
+                    <div class="min-w-[220px] flex-1">
+                      <label class="sr-only" for="challengeSearch">Buscar retos</label>
+                      <input id="challengeSearch" type="search" class="search-input w-full" placeholder="Buscar retos, tecnologías, palabras clave..." />
+                    </div>
+
+                    <div id="challengeFilters" class="flex flex-wrap items-center gap-2">
+                      <button type="button" class="filter-chip is-active" data-filter="all">Todos</button>
+                      <button type="button" class="filter-chip" data-filter="nivel:Basico">Básico</button>
+                      <button type="button" class="filter-chip" data-filter="nivel:Intermedio">Intermedio</button>
+                      <button type="button" class="filter-chip" data-filter="nivel:Avanzado">Avanzado</button>
+                      <span id="challengeTechFilters" class="flex flex-wrap items-center gap-2"></span>
+                    </div>
+
+                    <button id="btnNewChallenge" type="button" class="btn-primary hidden whitespace-nowrap text-sm">+ Nuevo Reto</button>
+                    <button id="btnToggleFilters" type="button" class="icon-btn" aria-label="Mostrar u ocultar filtros" aria-expanded="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div id="challengeAlert" class="mt-3 hidden rounded-md px-3 py-2 text-sm"></div>
+
+                <!-- Formulario de creación/edición (solo Empresa B2B) -->
+                <form id="challengeForm" class="mt-4 hidden space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:p-6">
+                  <input id="challengeId" type="hidden" />
+                  <div>
+                    <label class="mb-1 block text-sm font-medium text-slate-700" for="challengeTitulo">Título</label>
+                    <input id="challengeTitulo" type="text" required maxlength="150" class="input" placeholder="Ej: API de reservas" />
+                  </div>
+                  <div>
+                    <label class="mb-1 block text-sm font-medium text-slate-700" for="challengeDescripcion">Descripción</label>
+                    <textarea id="challengeDescripcion" required rows="4" class="input" placeholder="Describe el problema y los criterios esperados"></textarea>
+                  </div>
+                  <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <label class="mb-1 block text-sm font-medium text-slate-700" for="challengeLenguaje">Lenguaje objetivo</label>
+                      <input id="challengeLenguaje" type="text" required maxlength="50" class="input" placeholder="JavaScript, Python, Java..." />
+                    </div>
+                    <div>
+                      <label class="mb-1 block text-sm font-medium text-slate-700" for="challengeDificultad">Dificultad</label>
+                      <select id="challengeDificultad" class="input">
+                        <option value="Basico">Básico</option>
+                        <option value="Intermedio">Intermedio</option>
+                        <option value="Avanzado">Avanzado</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="mb-1 block text-sm font-medium text-slate-700" for="challengePuntaje">Puntaje mínimo</label>
+                    <input id="challengePuntaje" type="number" required min="0" max="100" value="70" class="input" />
+                  </div>
+                  <div class="flex gap-3">
+                    <button type="submit" class="btn-primary flex-1">Guardar reto</button>
+                    <button id="challengeCancel" type="button" class="hidden rounded-md border px-4 py-2 text-sm text-slate-700">Cancelar</button>
+                  </div>
+                </form>
+
+                <!-- Encabezado del catálogo -->
+                <div class="mt-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                  <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Retos técnicos</p>
+                      <h2 class="mt-1 text-lg font-bold text-slate-900">Catálogo de Retos Técnicos</h2>
+                      <p id="challengesHint" class="mt-1 text-sm text-slate-600"></p>
+                    </div>
+                    <p id="challengeCount" class="text-sm text-slate-500"></p>
+                  </div>
+                </div>
+
+                <div id="challengeList" class="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3"></div>
+              </div>
+            </section>
+
+            <!-- ====== SANDBOX DE EVALUACIÓN ====== -->
+            <section id="viewSandbox" class="hidden">
+              <nav aria-label="Miga de pan" class="flex flex-wrap items-center gap-1.5 text-sm text-slate-500">
+                <button type="button" class="crumb" data-view="retos">Retos Técnicos</button>
+                <span aria-hidden="true">/</span>
+                <span id="sandboxCrumbTitle" class="max-w-[40ch] truncate text-slate-700"></span>
+                <span aria-hidden="true">/</span>
+                <span class="font-medium text-slate-900">Sandbox de Evaluación</span>
+              </nav>
+
+              <div id="sandboxAlert" class="mt-3 hidden rounded-md px-3 py-2 text-sm"></div>
+
+              <div class="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+                <!-- Panel izquierdo: reto + editor -->
+                <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:p-6">
+                  <h2 id="sandboxTitle" class="text-lg font-bold text-slate-900"></h2>
+
+                  <div id="sandboxChips" class="mt-3 flex flex-wrap gap-2"></div>
+
+                  <p id="sandboxDescription" class="mt-4 text-sm leading-relaxed text-slate-600"></p>
+
+                  <form id="submissionForm" class="mt-4 space-y-3">
+                    <input id="submissionRetoId" type="hidden" />
+
+                    <div class="overflow-hidden rounded-lg border border-slate-200">
+                      <div class="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-3 py-1.5">
+                        <label class="text-xs font-semibold uppercase tracking-wide text-slate-500" for="submissionCodigo">Solución</label>
+                        <span id="sandboxLineCount" class="text-xs text-slate-400"></span>
+                      </div>
+                      <div class="code-editor">
+                        <pre id="sandboxGutter" class="code-gutter" aria-hidden="true"></pre>
+                        <textarea id="submissionCodigo" class="code-area" rows="12" required spellcheck="false" placeholder="// Escribe aquí tu solución"></textarea>
+                      </div>
+                    </div>
+
+                    <p class="text-xs text-slate-500">
+                      El límite del backend es de 200000 caracteres. Tu solución se envía a revisión de la organización.
+                    </p>
+
+                    <div class="flex flex-wrap gap-3">
+                      <button id="btnSendSolution" type="submit" class="btn-primary">Enviar Solución</button>
+                      <button type="button" class="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" data-view="retos">
+                        Volver al catálogo
+                      </button>
+                    </div>
+                  </form>
+                </div>
+
+                <!-- Panel derecho: resultados -->
+                <div id="sandboxResults" class="space-y-4"></div>
+              </div>
+            </section>
+
+            <!-- ====== MI PERFIL ====== -->
+            <section id="viewPerfil" class="hidden">
+              <div class="max-w-3xl rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:p-6">
+                <div id="profileSection">
+                  <div class="flex items-center justify-between gap-3">
+                    <div>
+                      <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Mi perfil</p>
+                      <p id="profileHint" class="mt-1 text-sm text-slate-600">Completa tu informacion para continuar con los siguientes modulos.</p>
+                    </div>
+                    <span id="profileStatus" class="text-xs text-slate-500"></span>
+                  </div>
+
+                  <div id="profileAlert" class="mt-3 hidden rounded-md px-3 py-2 text-sm"></div>
+
+                  <form id="candidateProfileForm" class="mt-4 hidden space-y-4">
+                    <div>
+                      <label class="mb-1 block text-sm font-medium text-slate-700" for="candTitulo">Titulo profesional</label>
+                      <input id="candTitulo" type="text" required maxlength="120" class="input" placeholder="Ej: Desarrollador web junior" />
+                    </div>
+                    <div>
+                      <label class="mb-1 block text-sm font-medium text-slate-700" for="candStack">Stack principal</label>
+                      <input id="candStack" type="text" required maxlength="150" class="input" placeholder="Ej: JavaScript, Node.js, MySQL" />
+                    </div>
+                    <div>
+                      <label class="mb-1 block text-sm font-medium text-slate-700" for="candGithub">GitHub (opcional)</label>
+                      <input id="candGithub" type="url" maxlength="255" class="input" placeholder="https://github.com/tu-usuario" />
+                    </div>
+                    <div>
+                      <label class="mb-1 block text-sm font-medium text-slate-700" for="candPortafolio">Portafolio (opcional)</label>
+                      <input id="candPortafolio" type="url" maxlength="255" class="input" placeholder="https://tu-portafolio.com" />
+                    </div>
+                    <button type="submit" class="btn-primary w-full">Guardar perfil</button>
+                  </form>
+
+                  <form id="orgProfileForm" class="mt-4 hidden space-y-4">
+                    <div>
+                      <label class="mb-1 block text-sm font-medium text-slate-700" for="orgRazon">Razon social</label>
+                      <input id="orgRazon" type="text" required maxlength="150" class="input" placeholder="Nombre de la empresa o entidad" />
+                    </div>
+                    <div>
+                      <label class="mb-1 block text-sm font-medium text-slate-700" for="orgNit">NIT / Identificacion</label>
+                      <input id="orgNit" type="text" required maxlength="40" class="input" placeholder="NIT o identificacion" />
+                    </div>
+                    <div>
+                      <label class="mb-1 block text-sm font-medium text-slate-700" for="orgSector">Sector (opcional)</label>
+                      <input id="orgSector" type="text" maxlength="100" class="input" placeholder="Ej: Tecnologia, Educacion, Salud" />
+                    </div>
+                    <p class="text-xs text-slate-500">Tipo de organizacion: <span id="orgTipoLabel" class="font-medium"></span> (definido por tu rol).</p>
+                    <button type="submit" class="btn-primary w-full">Guardar perfil</button>
+                  </form>
+
+                  <div id="adminProfileNote" class="mt-4 hidden rounded-lg bg-slate-50 p-4 text-sm text-slate-600">
+                    El rol Administrador no requiere perfil en este corte.
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- ====== INSIGNIAS ====== -->
+            <section id="viewInsignias" class="hidden">
+              <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:p-6">
+                <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Credenciales</p>
+                <h2 class="mt-1 text-base font-bold text-slate-900">Insignias y credenciales verificadas</h2>
+                <p class="mt-1 text-sm text-slate-500">Insignias emitidas por evaluaciones aprobadas en tus retos.</p>
+                <div id="badgesGrid" class="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3"></div>
+              </div>
+            </section>
+
+            <!-- ====== FEEDBACK IA / ENVÍOS ====== -->
+            <section id="viewFeedback" class="hidden">
+              <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:p-6">
+                <div id="submissionsSection">
+                  <div class="flex items-center justify-between gap-3">
+                    <div>
+                      <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Envíos</p>
+                      <p id="submissionsHint" class="mt-1 text-sm text-slate-600"></p>
+                    </div>
+                  </div>
+                  <div id="submissionAlert" class="mt-3 hidden rounded-md px-3 py-2 text-sm"></div>
+                  <div class="mt-4 grid gap-3 sm:grid-cols-3">
+                    <div>
+                      <label class="mb-1 block text-xs font-medium text-slate-600" for="submissionFilterEstado">Filtrar por estado</label>
+                      <select id="submissionFilterEstado" class="input text-sm">
+                        <option value="">Todos</option>
+                        <option value="Pendiente">Pendiente</option>
+                        <option value="Aprobado">Aprobado</option>
+                        <option value="Reprobado">Reprobado</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="mb-1 block text-xs font-medium text-slate-600" for="submissionFilterReto">ID reto</label>
+                      <input id="submissionFilterReto" type="number" min="1" class="input text-sm" placeholder="Todos" />
+                    </div>
+                    <div class="flex items-end">
+                      <button id="submissionFilterApply" type="button" class="btn-primary w-full text-sm">Aplicar filtros</button>
+                    </div>
+                  </div>
+                  <div id="submissionList" class="mt-4 grid gap-3"></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- ====== CONFIGURACIÓN ====== -->
+            <section id="viewConfig" class="hidden">
+              <div class="max-w-3xl rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:p-6">
+                <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Cuenta</p>
+                <h2 class="mt-1 text-base font-bold text-slate-900">Configuración</h2>
+
+                <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                  <div class="rounded-lg border border-slate-200 p-4">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Cuenta</p>
+                    <p id="dashName" class="mt-2 font-medium text-slate-900"></p>
+                    <p id="dashEmail" class="text-sm text-slate-600"></p>
+                  </div>
+                  <div class="rounded-lg border border-slate-200 p-4">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Rol</p>
+                    <span id="roleBadge" class="mt-2 inline-block rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700"></span>
+                  </div>
+                </div>
+
+                <div id="rolePanel" class="mt-4 rounded-lg bg-slate-50 p-4 text-sm text-slate-700"></div>
+
+                <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-5">
+                  <p class="text-sm text-slate-500">Cierra sesión para volver a la pantalla de acceso.</p>
+                  <button type="button" class="btn-primary" data-action="logout">Cerrar sesión</button>
+                </div>
+              </div>
+            </section>
+          </main>
+        </div>
+      </div>
+    </div>
+
+    <!-- notificaciones flotantes -->
+    <div id="toast" class="pointer-events-none fixed bottom-5 right-5 z-50 translate-y-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white opacity-0 shadow-xl transition-all duration-200"></div>
+
+    <script src="js/app.js"></script>
+  </body>
+</html>
