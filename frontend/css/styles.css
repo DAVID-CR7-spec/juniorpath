@@ -200,3 +200,96 @@ code, .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, m
 /* El filtro de búsqueda añade .hidden a tarjetas con display propio */
 .badge-card.hidden,
 .link-pill.hidden { display: none; }
+
+/* ============ Catálogo de retos ============ */
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  background: #ffffff;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #334155;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.filter-chip:hover { background: #f8fafc; border-color: #cbd5e1; }
+.filter-chip.is-active { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+.filter-chip.is-active:hover { background: #1d4ed8; }
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.5rem;
+  background: #ffffff;
+  color: #475569;
+  cursor: pointer;
+}
+.icon-btn:hover { background: #f8fafc; border-color: #cbd5e1; }
+.icon-btn svg { width: 1.05rem; height: 1.05rem; }
+
+.challenge-card { transition: box-shadow 0.15s ease, transform 0.15s ease; }
+.challenge-card:hover {
+  box-shadow: 0 8px 18px -10px rgba(15, 23, 42, 0.35);
+  transform: translateY(-1px);
+}
+
+/* ============ Sandbox de evaluación ============ */
+
+.crumb {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: #2563eb;
+  font-weight: 600;
+  cursor: pointer;
+}
+.crumb:hover { text-decoration: underline; }
+
+.code-editor {
+  display: flex;
+  align-items: stretch;
+  min-height: 16rem;
+  background: #0f172a;
+}
+.code-gutter {
+  flex: none;
+  margin: 0;
+  padding: 0.75rem 0.5rem 0.75rem 0.75rem;
+  background: #1e293b;
+  color: #64748b;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  text-align: right;
+  white-space: pre;
+  user-select: none;
+  overflow: hidden;
+}
+.code-area {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0.75rem;
+  border: 0;
+  outline: none;
+  resize: vertical;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  tab-size: 2;
+  white-space: pre;
+  overflow-wrap: normal;
+  overflow-x: auto;
+}
+.code-area::placeholder { color: #475569; }

@@ -1,4 +1,4 @@
-const state = { user: null, profile: null, challenges: [], submissions: [], activeView: 'panel' };
+const state = { user: null, profile: null, challenges: [], submissions: [], activeView: 'panel', sandboxRetoId: null };
 
 const els = {
   tabLogin: document.getElementById('tabLogin'),
@@ -55,6 +55,20 @@ const els = {
   challengePuntaje: document.getElementById('challengePuntaje'),
   challengeCancel: document.getElementById('challengeCancel'),
   challengeList: document.getElementById('challengeList'),
+  challengeSearch: document.getElementById('challengeSearch'),
+  challengeFilters: document.getElementById('challengeFilters'),
+  challengeTechFilters: document.getElementById('challengeTechFilters'),
+  challengeCount: document.getElementById('challengeCount'),
+  btnNewChallenge: document.getElementById('btnNewChallenge'),
+  btnToggleFilters: document.getElementById('btnToggleFilters'),
+  sandboxCrumbTitle: document.getElementById('sandboxCrumbTitle'),
+  sandboxTitle: document.getElementById('sandboxTitle'),
+  sandboxChips: document.getElementById('sandboxChips'),
+  sandboxDescription: document.getElementById('sandboxDescription'),
+  sandboxResults: document.getElementById('sandboxResults'),
+  sandboxAlert: document.getElementById('sandboxAlert'),
+  sandboxGutter: document.getElementById('sandboxGutter'),
+  sandboxLineCount: document.getElementById('sandboxLineCount'),
   submissionsSection: document.getElementById('submissionsSection'),
   submissionsHint: document.getElementById('submissionsHint'),
   submissionAlert: document.getElementById('submissionAlert'),
@@ -200,14 +214,21 @@ function clearChallengeAlert() {
 }
 
 function showSubmissionAlert(message, type = 'error') {
-  els.submissionAlert.textContent = message;
-  els.submissionAlert.className = `mt-3 rounded-md px-3 py-2 text-sm ${type === 'ok' ? 'alert-ok' : 'alert-error'}`;
-  els.submissionAlert.classList.remove('hidden');
+  const cls = `mt-3 rounded-md px-3 py-2 text-sm ${type === 'ok' ? 'alert-ok' : 'alert-error'}`;
+  for (const box of [els.submissionAlert, els.sandboxAlert]) {
+    if (!box) continue;
+    box.textContent = message;
+    box.className = cls;
+    box.classList.remove('hidden');
+  }
 }
 
 function clearSubmissionAlert() {
-  els.submissionAlert.classList.add('hidden');
-  els.submissionAlert.textContent = '';
+  for (const box of [els.submissionAlert, els.sandboxAlert]) {
+    if (!box) continue;
+    box.classList.add('hidden');
+    box.textContent = '';
+  }
 }
 
 function escapeHtml(value) {
@@ -255,47 +276,290 @@ function renderChallenges() {
 
   els.challengesSection.classList.remove('hidden');
 
-  if (user.rol === 'Empresa_B2B') {
+  const isOrg = user.rol === 'Empresa_B2B';
+  if (isOrg) {
     els.challengeForm.classList.remove('hidden');
     els.challengesHint.textContent = 'Crea y administra los retos publicados por tu organización.';
   } else if (user.rol === 'Candidato') {
-    els.challengesHint.textContent = 'Explora los retos activos y envía tu solución con el botón “Enviar solución”.';
+    els.challengesHint.textContent = 'Explora los retos activos y envía tu solución con el botón “Resolver Reto”.';
   } else {
     els.challengesHint.textContent = 'Consulta de retos disponible para este rol.';
   }
 
-  if (!state.challenges.length) {
+  if (els.btnNewChallenge) els.btnNewChallenge.classList.toggle('hidden', !isOrg);
+
+  renderTechFilters();
+  renderChallengeCards();
+}
+
+const DIFFICULTY_LABELS = { Basico: 'Básico', Intermedio: 'Intermedio', Avanzado: 'Avanzado' };
+
+const challengeFilter = { q: '', chip: 'all' };
+
+function renderTechFilters() {
+  if (!els.challengeTechFilters) return;
+  const techs = [...new Set(
+    state.challenges
+      .map((c) => String(c.lenguajeObjetivo || '').trim())
+      .filter(Boolean)
+  )].sort((a, b) => a.localeCompare(b));
+
+  els.challengeTechFilters.innerHTML = techs
+    .map((t) => `<button type="button" class="filter-chip" data-filter="tech:${escapeHtml(t.toLowerCase())}">${escapeHtml(t)}</button>`)
+    .join('');
+}
+
+function activeChallengeList() {
+  const q = challengeFilter.q.trim().toLowerCase();
+  const chip = challengeFilter.chip;
+
+  return state.challenges.filter((c) => {
+    if (chip && chip !== 'all') {
+      const sep = chip.indexOf(':');
+      const kind = chip.slice(0, sep);
+      const value = chip.slice(sep + 1);
+      if (kind === 'nivel' && String(c.nivelDificultad) !== value) return false;
+      if (kind === 'tech' && String(c.lenguajeObjetivo || '').trim().toLowerCase() !== value) return false;
+    }
+    if (!q) return true;
+    return [c.titulo, c.descripcion, c.lenguajeObjetivo, c.nivelDificultad, c.empresaNombre]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase()
+      .includes(q);
+  });
+}
+
+function challengeCard(challenge) {
+  const user = state.user;
+  const activo = challenge.estado === 'Activo';
+  const tech = String(challenge.lenguajeObjetivo || '').trim();
+  const dificultad = DIFFICULTY_LABELS[challenge.nivelDificultad] || challenge.nivelDificultad;
+
+  let actions = '';
+  if (user.rol === 'Candidato') {
+    actions = `<button type="button" class="btn-primary text-sm" data-action="submit" data-id="${challenge.idReto}">Resolver Reto</button>`;
+  } else if (user.rol === 'Empresa_B2B') {
+    actions = `
+      <button type="button" class="rounded-md border px-3 py-1.5 text-xs text-brand-800" data-action="edit" data-id="${challenge.idReto}">Editar</button>
+      <button type="button" class="rounded-md border border-red-200 px-3 py-1.5 text-xs text-red-700" data-action="delete" data-id="${challenge.idReto}">Eliminar</button>`;
+  }
+
+  return `
+    <article class="challenge-card flex flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div class="flex items-start justify-between gap-3">
+        <h3 class="font-semibold text-slate-900">${escapeHtml(challenge.titulo)}</h3>
+        <span class="chip shrink-0 ${activo ? 'bg-green-50 text-green-700' : 'bg-slate-100 text-slate-600'}">${escapeHtml(challenge.estado)}</span>
+      </div>
+
+      <div class="mt-3 flex flex-wrap gap-2">
+        ${tech ? `<span class="chip bg-slate-100 text-slate-700">${escapeHtml(tech)}</span>` : ''}
+        <span class="chip bg-amber-50 text-amber-700">Dificultad: ${escapeHtml(dificultad)}</span>
+        <span class="chip bg-slate-100 text-slate-700">Puntaje Mínimo: ${roundScore(challenge.puntajeMinimo)}/100</span>
+      </div>
+
+      <p class="mt-3 text-sm text-slate-600">Empresa: ${escapeHtml(challenge.empresaNombre || '—')}</p>
+
+      <div class="mt-4 flex flex-1 items-center justify-end gap-2 border-t border-slate-100 pt-3">
+        ${actions}
+      </div>
+    </article>`;
+}
+
+function renderChallengeCards() {
+  if (!els.challengeList) return;
+  const list = activeChallengeList();
+  const total = state.challenges.length;
+
+  if (els.challengeCount) {
+    els.challengeCount.textContent = list.length === total
+      ? `${total} retos disponibles`
+      : `${list.length} de ${total} retos disponibles`;
+  }
+
+  if (!total) {
     els.challengeList.innerHTML = '<p class="rounded-lg bg-slate-50 p-4 text-sm text-slate-500">No hay retos disponibles.</p>';
     return;
   }
+  if (!list.length) {
+    els.challengeList.innerHTML = '<p class="rounded-lg bg-slate-50 p-4 text-sm text-slate-500">Ningún reto coincide con tu búsqueda o filtro.</p>';
+    return;
+  }
+  els.challengeList.innerHTML = list.map(challengeCard).join('');
+}
 
-  for (const challenge of state.challenges) {
-    const card = document.createElement('article');
-    card.className = 'rounded-lg border p-4';
-    const actions = user.rol === 'Empresa_B2B'
-      ? `
-        <button type="button" class="rounded-md border px-3 py-1.5 text-xs text-brand-800" data-action="edit" data-id="${challenge.idReto}">Editar</button>
-        <button type="button" class="rounded-md border border-red-200 px-3 py-1.5 text-xs text-red-700" data-action="delete" data-id="${challenge.idReto}">Eliminar</button>
-      `
-      : (user.rol === 'Candidato'
-        ? `<button type="button" class="rounded-md border border-brand-300 px-3 py-1.5 text-xs text-brand-800" data-action="submit" data-id="${challenge.idReto}">Enviar solución</button>`
-        : '');
+// ============ Sandbox de evaluación ============
 
-    card.innerHTML = `
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <h3 class="font-semibold text-brand-900">${escapeHtml(challenge.titulo)}</h3>
-          <p class="mt-1 text-xs text-slate-500">${escapeHtml(challenge.empresaNombre)} · ${escapeHtml(challenge.lenguajeObjetivo)} · ${escapeHtml(challenge.nivelDificultad)}</p>
+function updateSandboxGutter() {
+  const value = els.submissionCodigo ? els.submissionCodigo.value : '';
+  const lines = value.split('\n').length;
+  if (els.sandboxGutter) {
+    els.sandboxGutter.textContent = Array.from({ length: lines }, (_, i) => i + 1).join('\n');
+  }
+  if (els.sandboxLineCount) {
+    els.sandboxLineCount.textContent = `${lines} ${lines === 1 ? 'línea' : 'líneas'}`;
+  }
+}
+
+function submissionForReto(idReto) {
+  return (state.submissions || [])
+    .filter((s) => Number(s.idReto) === Number(idReto))
+    .sort((a, b) => new Date(b.fechaEnvio || 0).getTime() - new Date(a.fechaEnvio || 0).getTime())[0];
+}
+
+function openSandbox(idReto) {
+  state.sandboxRetoId = Number(idReto);
+  if (els.submissionRetoId) els.submissionRetoId.value = String(state.sandboxRetoId);
+
+  const existing = submissionForReto(idReto);
+  if (els.submissionCodigo) {
+    els.submissionCodigo.value = existing ? String(existing.codigoFuente || '') : '';
+  }
+
+  clearSubmissionAlert();
+  renderSandbox();
+  switchView('sandbox');
+  updateSandboxGutter();
+}
+
+function renderSandbox() {
+  const idReto = state.sandboxRetoId;
+  const challenge = (state.challenges || []).find((c) => Number(c.idReto) === Number(idReto));
+
+  if (!challenge) {
+    if (els.sandboxTitle) els.sandboxTitle.textContent = 'Reto no disponible';
+    if (els.sandboxDescription) {
+      els.sandboxDescription.textContent = 'Este reto ya no está disponible. Vuelve al catálogo para elegir otro.';
+    }
+    if (els.sandboxChips) els.sandboxChips.innerHTML = '';
+    if (els.sandboxResults) els.sandboxResults.innerHTML = '';
+    if (els.sandboxCrumbTitle) els.sandboxCrumbTitle.textContent = '—';
+    return;
+  }
+
+  const tech = String(challenge.lenguajeObjetivo || '').trim();
+  const dificultad = DIFFICULTY_LABELS[challenge.nivelDificultad] || challenge.nivelDificultad;
+
+  if (els.sandboxCrumbTitle) els.sandboxCrumbTitle.textContent = challenge.titulo;
+  if (els.sandboxTitle) els.sandboxTitle.textContent = `Reto: ${challenge.titulo}`;
+  if (els.sandboxDescription) els.sandboxDescription.textContent = challenge.descripcion || '';
+
+  if (els.sandboxChips) {
+    els.sandboxChips.innerHTML = [
+      `<span class="chip bg-amber-50 text-amber-700">Dificultad: ${escapeHtml(dificultad)}</span>`,
+      `<span class="chip bg-slate-100 text-slate-700">Puntaje Mínimo: ${roundScore(challenge.puntajeMinimo)}/100</span>`,
+      tech ? `<span class="chip bg-blue-50 text-blue-700">Tecnología: ${escapeHtml(tech)}</span>` : '',
+    ].join('');
+  }
+
+  renderSandboxResults(challenge);
+}
+
+function renderSandboxResults(challenge) {
+  if (!els.sandboxResults) return;
+
+  const latest = submissionForReto(challenge.idReto);
+
+  if (!latest) {
+    els.sandboxResults.innerHTML = `
+      <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h3 class="text-base font-bold text-slate-900">Aún no has enviado tu solución</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-600">
+          Escribe tu código en el editor y pulsa <strong>Enviar Solución</strong>. La organización la revisará
+          y aquí verás tu puntaje, el análisis IA y tu insignia si apruebas.
+        </p>
+      </div>`;
+    return;
+  }
+
+  const estado = String(latest.estado || 'Pendiente');
+  const pendiente = estado === 'Pendiente';
+  const aprobado = estado === 'Aprobado';
+  const reprobado = estado === 'Reprobado';
+
+  const tone = aprobado
+    ? { border: 'border-green-200', bg: 'bg-green-50', text: 'text-green-800', seal: 'seal-green' }
+    : reprobado
+      ? { border: 'border-red-200', bg: 'bg-red-50', text: 'text-red-800', seal: 'seal-amber' }
+      : { border: 'border-amber-200', bg: 'bg-amber-50', text: 'text-amber-800', seal: 'seal-amber' };
+
+  const resultado = pendiente
+    ? 'Pendiente de revisión'
+    : `${estado} — ${roundScore(latest.puntaje)} / 100`;
+  const detalle = pendiente
+    ? 'La organización aún no revisa tu envío.'
+    : `Evaluado por la organización · ${formatDate(latest.fechaEnvio)}`;
+
+  const analisis = String(latest.analisisIa || '').trim();
+
+  const insignia = aprobado
+    ? `
+      <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h3 class="flex items-center gap-2 text-base font-bold text-slate-900">
+          <span class="h-4 w-4 text-blue-600">${ICONS.award}</span>
+          Insignia Obtenida — ${escapeHtml(challenge.titulo)}
+        </h3>
+        <div class="mt-4 flex items-start gap-4">
+          <span class="badge-seal seal-green shrink-0">${ICONS.award}</span>
+          <div class="min-w-0">
+            <p class="font-semibold text-slate-900">${escapeHtml(challenge.titulo)}</p>
+            <p class="mt-1 text-sm text-slate-500">Emitida: ${formatDate(latest.fechaEnvio)}</p>
+            <button id="btnShareBadge" type="button" class="btn-ghost mt-3">
+              <span class="btn-ghost-icon">${ICONS.shield}</span> Compartir Insignia
+            </button>
+          </div>
         </div>
-        <span class="rounded-full bg-brand-100 px-2 py-1 text-xs font-semibold text-brand-800">${challenge.estado}</span>
+      </div>`
+    : '';
+
+  els.sandboxResults.innerHTML = `
+    <div class="rounded-xl border ${tone.border} ${tone.bg} p-5 shadow-sm">
+      <div class="flex items-center gap-3">
+        <span class="badge-seal ${tone.seal} shrink-0">${ICONS.check}</span>
+        <div class="min-w-0">
+          <p class="text-lg font-bold ${tone.text}">${escapeHtml(resultado)}</p>
+          <p class="mt-0.5 text-sm ${tone.text} opacity-80">${escapeHtml(detalle)}</p>
+        </div>
       </div>
-      <p class="mt-3 text-sm text-slate-600">${escapeHtml(challenge.descripcion)}</p>
-      <div class="mt-3 flex items-center justify-between gap-3">
-        <p class="text-xs text-slate-500">Puntaje mínimo: ${escapeHtml(challenge.puntajeMinimo)} · ID: ${challenge.idReto}</p>
-        <div class="flex gap-2">${actions}</div>
-      </div>
-    `;
-    els.challengeList.appendChild(card);
+    </div>
+
+    <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <h3 class="flex items-center gap-2 text-base font-bold text-slate-900">
+        <span class="h-4 w-4 text-blue-600">${ICONS.code}</span>
+        Análisis IA
+      </h3>
+      <p class="mt-3 text-sm leading-relaxed text-slate-600">
+        ${analisis ? escapeHtml(analisis) : 'Sin análisis IA todavía.'}
+      </p>
+    </div>
+
+    ${insignia}`;
+
+  if (els.sandboxResults.querySelector('#btnShareBadge')) {
+    els.sandboxResults.querySelector('#btnShareBadge').addEventListener('click', () => shareBadge(challenge, latest));
+  }
+}
+
+async function shareBadge(challenge, submission) {
+  const estado = String(submission.estado || '');
+  const texto = estado === 'Aprobado'
+    ? `Aprobé el reto "${challenge.titulo}" en JuniorPath con ${roundScore(submission.puntaje)}/100.`
+    : `Envié mi solución al reto "${challenge.titulo}" en JuniorPath.`;
+
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: `JuniorPath — ${challenge.titulo}`, text: texto });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+
+  try {
+    await navigator.clipboard.writeText(texto);
+    showToast('Resumen copiado al portapapeles.');
+  } catch {
+    showToast('No se pudo compartir desde este navegador.');
   }
 }
 
@@ -345,7 +609,7 @@ function renderSubmissions() {
   els.submissionsSection.classList.remove('hidden');
 
   if (user.rol === 'Candidato') {
-    els.submissionsHint.textContent = 'Envía tu solución por ID de reto y revisa tus envíos.';
+    els.submissionsHint.textContent = 'Revisa el estado, el puntaje y el análisis IA de tus envíos. Envía una solución desde “Resolver Reto” en el catálogo.';
     els.submissionForm.classList.remove('hidden');
   } else if (user.rol === 'Empresa_B2B') {
     els.submissionsHint.textContent = 'Envíos recibidos para los retos de tu organización. Puedes filtrar, actualizar estado/puntaje y análisis IA.';
@@ -445,6 +709,7 @@ function renderSession() {
 const VIEW_IDS = {
   panel: 'viewPanel',
   retos: 'viewRetos',
+  sandbox: 'viewSandbox',
   perfil: 'viewPerfil',
   insignias: 'viewInsignias',
   feedback: 'viewFeedback',
@@ -453,6 +718,7 @@ const VIEW_IDS = {
 
 const VIEW_LABELS = {
   retos: 'Retos técnicos',
+  sandbox: 'Sandbox de Evaluación',
   perfil: 'Mi perfil',
   insignias: 'Insignias verificadas',
   feedback: 'Feedback IA',
@@ -493,6 +759,13 @@ function formatMonth(value) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '—';
   return date.toLocaleDateString('es-CO', { month: 'short', year: 'numeric' });
+}
+
+function formatDate(value) {
+  if (!value) return '—';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '—';
+  return date.toLocaleDateString('es-CO', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
 function computeRank(avg) {
@@ -842,15 +1115,18 @@ function switchView(name) {
     if (section) section.classList.toggle('hidden', key !== target);
   }
 
+  // El sandbox es una sub-vista de Retos: en el sidebar se marca "Retos técnicos".
+  const navKey = target === 'sandbox' ? 'retos' : target;
   document
     .querySelectorAll('.side-link[data-view]')
-    .forEach((btn) => btn.classList.toggle('active', btn.dataset.view === target));
+    .forEach((btn) => btn.classList.toggle('active', btn.dataset.view === navKey));
 
   if (els.pageTitle) els.pageTitle.textContent = viewTitle(target);
   closeSidebar();
 
   if (target === 'panel') renderDashboard();
   if (target === 'insignias') renderBadges();
+  if (target === 'sandbox') renderSandbox();
 }
 
 let toastTimer = null;
@@ -907,6 +1183,7 @@ async function loadSubmissions() {
   }
   renderSubmissions();
   renderDashboard();
+  if (state.sandboxRetoId !== null) renderSandbox();
 }
 
 async function loadSession() {
@@ -1128,11 +1405,7 @@ els.challengeList.addEventListener('click', async (e) => {
   }
 
   if (button.dataset.action === 'submit') {
-    clearSubmissionAlert();
-    switchView('feedback');
-    if (els.submissionRetoId) els.submissionRetoId.value = String(id);
-    if (els.submissionForm) els.submissionForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    if (els.submissionCodigo) els.submissionCodigo.focus();
+    openSandbox(id);
     return;
   }
 
@@ -1163,6 +1436,15 @@ if (els.submissionForm) {
       showSubmissionAlert('Envío registrado correctamente.', 'ok');
       els.submissionForm.reset();
       await loadSubmissions();
+
+      // El reset borra el ID del reto: se restaura y se refresca el sandbox.
+      if (state.sandboxRetoId !== null) {
+        if (els.submissionRetoId) els.submissionRetoId.value = String(state.sandboxRetoId);
+        const enviada = submissionForReto(state.sandboxRetoId);
+        if (els.submissionCodigo && enviada) els.submissionCodigo.value = String(enviada.codigoFuente || '');
+        renderSandbox();
+        updateSandboxGutter();
+      }
     } catch (err) {
       showSubmissionAlert(err.message);
     } finally {
@@ -1217,6 +1499,12 @@ document.addEventListener('click', (event) => {
     return;
   }
 
+  const filterBtn = event.target.closest('[data-filter]');
+  if (filterBtn) {
+    applyChallengeFilter(filterBtn.dataset.filter);
+    return;
+  }
+
   const toastBtn = event.target.closest('[data-toast]');
   if (toastBtn) {
     showToast(toastBtn.dataset.toast);
@@ -1246,9 +1534,55 @@ if (els.btnBell) {
 if (els.searchInput) {
   els.searchInput.addEventListener('input', () => {
     const query = els.searchInput.value;
-    if (state.activeView === 'retos') filterCards(els.challengeList, query);
-    else if (state.activeView === 'insignias') filterCards(els.badgesGrid, query);
+    if (state.activeView === 'retos') {
+      challengeFilter.q = query;
+      if (els.challengeSearch) els.challengeSearch.value = query;
+      renderChallengeCards();
+    } else if (state.activeView === 'insignias') filterCards(els.badgesGrid, query);
     else if (state.activeView === 'panel') filterCards(els.dashBadges, query);
+  });
+}
+
+// ============ Catálogo de retos y sandbox ============
+
+function applyChallengeFilter(value) {
+  challengeFilter.chip = value || 'all';
+  if (els.challengeFilters) {
+    els.challengeFilters.querySelectorAll('.filter-chip').forEach((chip) => {
+      chip.classList.toggle('is-active', chip.dataset.filter === challengeFilter.chip);
+    });
+  }
+  renderChallengeCards();
+}
+
+if (els.challengeSearch) {
+  els.challengeSearch.addEventListener('input', () => {
+    challengeFilter.q = els.challengeSearch.value;
+    if (els.searchInput) els.searchInput.value = els.challengeSearch.value;
+    renderChallengeCards();
+  });
+}
+
+if (els.btnNewChallenge) {
+  els.btnNewChallenge.addEventListener('click', () => {
+    if (!els.challengeForm) return;
+    els.challengeForm.classList.remove('hidden');
+    els.challengeForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (els.challengeTitulo) els.challengeTitulo.focus();
+  });
+}
+
+if (els.btnToggleFilters) {
+  els.btnToggleFilters.addEventListener('click', () => {
+    const oculto = els.challengeFilters.classList.toggle('hidden');
+    els.btnToggleFilters.setAttribute('aria-expanded', String(!oculto));
+  });
+}
+
+if (els.submissionCodigo) {
+  els.submissionCodigo.addEventListener('input', updateSandboxGutter);
+  els.submissionCodigo.addEventListener('scroll', () => {
+    if (els.sandboxGutter) els.sandboxGutter.scrollTop = els.submissionCodigo.scrollTop;
   });
 }
 
